@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy 5th Monthsary Love!</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+    --primary-red: #d63031;
+    --soft-pink: #fae1dd;
+    --envelope-color: #f08080;
+    --paper-color: #fff9f9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #ffe6e6, #ffd6e0, #ffe6f2);
+    margin: 0;
+    font-family: 'Georgia', serif;
+    overflow: hidden;
+}
+
+.blur-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    transition: backdrop-filter 0.8s ease, background 0.8s ease;
+    z-index: 1;
+    background: rgba(250, 225, 221, 0.2);
+}
+
+.open-body .blur-overlay { 
+    backdrop-filter: blur(10px); 
+    background: rgba(250, 225, 221, 0.4); 
+}
+
+.bg-heart {
+    position: absolute;
+    color: #ff1744;
+    font-size: 26px;
+    animation: float 6s linear infinite;
+    z-index: 2;
+    text-shadow: 0 0 8px rgba(255,23,68,0.8), 0 0 15px rgba(255,105,180,0.6), 0 0 25px rgba(255,255,255,0.6);
+}
+
+@keyframes float {
+    0% { transform: translateY(105vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+.open-me {
+    position: absolute;
+    top: -65px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    font-weight: bold;
+    font-size: 1.3rem;
+    animation: bounce 2s infinite;
+    z-index: 11;
+}
+
+@keyframes bounce { 0%,20%,50%,80%,100%{transform:translateY(0);} 40%{transform:translateY(-10px);} }
+
+.envelope-wrapper { 
+    position: relative; width: 320px; height: 220px; cursor: pointer; z-index: 10; 
+}
+
+.envelope { 
+    position: relative; width: 100%; height:100%; background-color: var(--envelope-color); 
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+
+.envelope::before {
+    content:""; position:absolute; z-index:5;
+    border-top:120px solid #f4978e;
+    border-right:160px solid transparent;
+    border-left:160px solid transparent;
+    top:0; transform-origin:top; transition:0.6s;
+}
+
+.envelope::after {
+    content:""; position:absolute; z-index:4;
+    border-top:110px solid transparent;
+    border-right:160px solid #ffb5a7;
+    border-bottom:110px solid #ffb5a7;
+    border-left:160px solid #ffb5a7;
+    bottom:0;
+}
+
+.letter {
+    position:absolute; 
+    left:50%; top:50%;
+    width:95%; height:90%; 
+    background: var(--paper-color);
+    padding:30px 20px; text-align:left;
+    border:1px solid #ffe3e3; border-radius:8px;
+    overflow-y:auto; z-index:12;
+    opacity:0;
+    transform-origin: top center;
+}
+
+.letter h2 { font-size:1.2rem; color:var(--primary-red); margin:0 0 15px; text-align:center; }
+.letter p { font-size:1rem; color:#444; line-height:1.6; margin:0 0 12px; }
+
+.buttons {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px; 
+    opacity: 0;
+    transition: opacity 0.5s ease 0.6s;
+}
+
+.btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, opacity 0.2s ease, left 0.3s ease, right 0.3s ease;
+    position: relative;
+}
+
+#yesBtn { background:#2ecc71; color:white; }
+#noBtn { background:var(--primary-red); color:white; }
+
+.heart-seal {
+    position:absolute; top:50%; left:50%;
+    width:45px; height:45px; background:var(--primary-red);
+    transform:translate(-50%,-20%)rotate(45deg); z-index:11;
+    box-shadow:0 4px 15px rgba(0,0,0,0.3);
+}
+
+.heart-seal:before, .heart-seal:after {
+    content:""; position:absolute; width:45px; height:45px;
+    background:var(--primary-red); border-radius:50%;
+}
+.heart-seal:before { top:-22px; left:0; }
+.heart-seal:after { left:-22px; top:0; }
+
+.envelope-wrapper.open .envelope::before { transform:rotateX(180deg); z-index:0; }
+.envelope-wrapper.open .letter { 
+    animation: unfold 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards; 
+}
+.envelope-wrapper.open .buttons { opacity:1; }
+.envelope-wrapper.open .heart-seal, .envelope-wrapper.open .open-me { display:none; }
+
+@keyframes unfold {
+    0% { transform: translate(-50%, -50%) scale(0) rotateX(-90deg); opacity:0; }
+    40% { transform: translate(-50%, -50%) scale(1.1) rotateX(15deg); opacity:1; }
+    70% { transform: translate(-50%, -55%) scale(0.95) rotateX(-5deg); }
+    100% { transform: translate(-50%, -62%) scale(1) rotateX(0deg); opacity:1; }
+}
+
+@media screen and (max-width:350px) {
+    .envelope-wrapper { width:280px; height:180px; }
+    .envelope-wrapper.open .letter { width:280px; }
+}
+</style>
+</head>
+
+<body id="body">
+<div class="blur-overlay"></div>
+
+<div class="envelope-wrapper" id="envelope">
+    <div class="open-me">Tap to Open Me! ✨</div>
+    <div class="envelope"></div>
+    <div class="letter">
+        <h2>Hi Lovee!!!</h2>
+        <p>Happy 5th Monthsary! No words can express how grateful I am to have such a kind and caring woman like you in my life.</p>
+        <p>I promise to build the best version of myself and avoid being annoying sometimes hehe. I know madami pa akong kailangan baguhin at matutunan, pero lahat yon ay aaralin ko maging best man lang para sayo.</p>
+        <p>Happy 5th Monthsary ulit Mahal ko!! Cheers to more away and tampuhan hehe eme.</p>
+        <p style="font-weight:bold; text-align:center; color:var(--primary-red); margin-top:15px;">
+            Also I have a Question,<br>
+            WILL YOU BE MY VALENTINE?<br>
+            please please 💗
+        </p>
+
+        <div class="buttons">
+            <button class="btn" id="yesBtn">YES!</button>
+            <button class="btn" id="noBtn">No</button>
+        </div>
+    </div>
+    <div class="heart-seal"></div>
+</div>
+
+<script>
+const envelope = document.getElementById('envelope');
+const body = document.getElementById('body');
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+
+/* Open Envelope */
+envelope.addEventListener('click', function(e) {
+    if (e.target.tagName !== 'BUTTON') {
+        const isOpen = this.classList.toggle('open');
+        if(isOpen) body.classList.add('open-body');
+        else body.classList.remove('open-body');
+    }
+});
+
+/* NO button behavior for desktop + mobile */
+let noClickCount = 0;
+const noMessages = ["sure?", "Ayaw Talaga???", "Wag Po Pleasee"];
+
+function moveNoButton() {
+    if(noClickCount < 3){
+        const offsetX = (Math.random() > 0.5 ? 1 : -1) * (30 + Math.random() * 30);
+        const offsetY = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 10);
+        noBtn.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${1 - noClickCount * 0.1})`;
+    }
+}
+
+noBtn.addEventListener('mouseover', moveNoButton); // desktop hover
+noBtn.addEventListener('touchstart', moveNoButton); // mobile tap
+noBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (noClickCount < noMessages.length) {
+        noBtn.innerText = noMessages[noClickCount]; 
+        noClickCount++;
+        noBtn.style.transform = `scale(${1 - noClickCount * 0.1})`; 
+        if(noClickCount === 3){
+            noBtn.style.display = 'none';
+            yesBtn.style.margin = '0 auto';
+            yesBtn.style.left = '0';
+            yesBtn.style.right = '0';
+            yesBtn.style.transform = 'scale(1.1)';
+            const funMsg = document.createElement('p');
+            funMsg.innerText = "Anong NO, Wala kang magagawa Boi 😏";
+            funMsg.style.fontWeight = 'bold';
+            funMsg.style.textAlign = 'center';
+            funMsg.style.color = 'var(--primary-red)';
+            funMsg.style.marginTop = '15px';
+            document.querySelector('.letter').appendChild(funMsg);
+        }
+    }
+});
+
+/* YES Fireworks + Confetti */
+yesBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    for(let i=0;i<6;i++){
+        setTimeout(() => {
+            confetti({particleCount:120,spread:120,origin:{x:Math.random(), y:Math.random()-0.2}});
+        }, i*300);
+    }
+    yesBtn.innerHTML = "YAY! ❤️";
+    yesBtn.style.transform = "scale(1.2)";
+});
+
+/* Background Music */
+const audio = document.createElement("audio");
+audio.src = "https://m.soundcloud.com/keysofmoon/a-promise-calm-classical-piano-music-free-download"; 
+audio.loop = true;
+audio.crossOrigin = "anonymous";
+document.body.appendChild(audio);
+envelope.addEventListener('click', () => { audio.play().catch(() => {}); });
+
+/* Hidden Secret Message */
+let sealCount=0;
+const seal = document.querySelector('.heart-seal');
+seal.addEventListener('click',(e) => {
+    e.stopPropagation();
+    sealCount++;
+    if(sealCount===5){
+        const secret = document.createElement('p');
+        secret.innerHTML = "I love you more than yesterday but less than tomorrow ❤️";
+        secret.style.fontWeight = "bold";
+        secret.style.marginTop = "20px";
+        document.querySelector('.letter').appendChild(secret);
+    }
+});
+
+/* Floating Hearts */
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('bg-heart');
+    heart.innerHTML = '❤️';
+    heart.style.left = Math.random()*100+'vw';
+    heart.style.animationDuration = (Math.random()*2+4)+'s';
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),6000);
+}
+setInterval(createHeart,400);
+</script>
+
+</body>
+</html>
